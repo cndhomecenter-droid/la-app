@@ -517,6 +517,15 @@ html.easy .svc-ic{width:60px;height:60px}html.easy .svc-t{font-size:.9rem}
 .provsel{font:inherit;font-family:var(--display);font-weight:700;font-size:.88rem;border:1px solid rgba(227,176,75,.5);background:rgba(227,176,75,.12);color:var(--gold);border-radius:999px;padding:8px 12px;max-width:190px}
 .locchip{display:inline-flex;align-items:center;gap:4px;max-width:150px;font:inherit;font-size:.75rem;font-weight:700;border:1px solid rgba(90,216,255,.4);background:rgba(90,216,255,.1);color:var(--cyan);border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .locchip span{overflow:hidden;text-overflow:ellipsis}
+#lmap{width:100%;height:34vh;background:#0a1426}
+#lmap svg{width:auto;height:auto;max-height:none;display:inline;aspect-ratio:auto}
+.mapbox.big #lmap{height:70vh}
+@media (min-width:1101px){#lmap{height:calc(100vh - 116px)!important}}
+.mapbox.real .maptitle,.mapbox.real .maplegend{z-index:500}
+.mapbox.real .maptitle{display:none}
+.mapbox .mapbig{z-index:500}
+.mapbox.real .maplegend{bottom:22px}
+.leaflet-container{font:inherit}
 .nearbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .nb-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-family:var(--display);font-weight:700;font-size:.88rem;border:1px solid rgba(90,216,255,.4);background:rgba(90,216,255,.08);color:var(--cyan);border-radius:999px;padding:8px 14px;cursor:pointer}
 .nb-btn[aria-pressed="true"]{background:var(--cyan);color:#0b1224;border-color:var(--cyan)}
@@ -1004,6 +1013,25 @@ function hasInfo(s){return !!(s&&(PINFO[s.id]||s.ev||s.osm))}
 function evSum(s){return s.ev.ports.map(p=>p.t+' '+p.kw+'kW').join(' · ')}
 let evSel='';
 let radSel=3;
+let lmap=null,lmLayer=null,lmMe=null,lmFit='';
+(function loadLeaflet(){const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+ const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onload=initLeaflet;js.onerror=()=>{};document.head.appendChild(js)})();
+function initLeaflet(){try{if(!window.L)return;const box=$('#mapBox');const svg=$('#map');const d=document.createElement('div');d.id='lmap';box.insertBefore(d,svg);
+  lmap=L.map(d,{zoomControl:true,attributionControl:false,preferCanvas:true}).setView([17.9667,102.6],13);L.control.attribution({prefix:false}).addTo(lmap);
+  const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(lmap);
+  let ok=false;tl.on('tileload',()=>{if(!ok){ok=true;svg.style.display='none';box.classList.add('real')}});
+  tl.on('tileerror',()=>{if(!ok){d.remove();lmap=null}});
+  lmLayer=L.layerGroup().addTo(lmap);
+  new ResizeObserver(()=>lmap&&lmap.invalidateSize()).observe(d);
+  renderList()}catch(e){}}
+function renderLeaflet(items){if(!lmap)return false;lmLayer.clearLayers();const pts=[];
+ const COL={open:'#34e3a0',sold:'#ff6b5a',closed:'#7b88a8',info:'#3b9bff'};
+ for(const s of items){if(!s.geo)continue;const st=status(s);pts.push(s.geo);
+  L.circleMarker(s.geo,{radius:s.allday?8:6.5,color:'#0b1224',weight:1.5,fillColor:COL[st]||'#3b9bff',fillOpacity:.95}).bindTooltip(s.name,{direction:'top'}).on('click',()=>{s.place?openPlace(s.id):openShop(s.id)}).addTo(lmLayer)}
+ if(myLoc){if(lmMe)lmMe.remove();lmMe=L.layerGroup([L.circle(myLoc,{radius:radSel&&$('#nearMe').getAttribute('aria-pressed')==='true'?radSel*1000:0,color:'#5ad8ff',weight:1,fillOpacity:.06}),L.circleMarker(myLoc,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1})]).addTo(lmap)}
+ const key=provSel+'|'+catSel+'|'+(myLoc?myLoc.join(','):'')+'|'+radSel;
+ if(key!==lmFit&&pts.length){lmFit=key;if(myLoc&&$('#nearMe').getAttribute('aria-pressed')==='true'){lmap.setView(myLoc,radSel>=10?11:radSel>=5?12:radSel>=3?13:14)}else{lmap.fitBounds(pts,{padding:[24,24],maxZoom:15})}}
+ return true}
 (function(){let dp=null;const btn=$('#instBtn');const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const framed=window.top!==window.self;
  if(standalone||framed)return;
@@ -1136,11 +1164,11 @@ function sorter(){const pin=(a,b)=>((social.pinned[b.id]?1:0)-(social.pinned[a.i
  if(sortMode==='near')return(a,b)=>pin(a,b)||dist2(a)-dist2(b);
  return(a,b)=>pin(a,b)||(ORD[status(a)]-ORD[status(b)])||(rateOf(b)-rateOf(a))}
 function renderList(){const q=$('#q').value.trim().toLowerCase();
- renderCats();$('#evF').hidden=catSel!=='ev';{const foodish=FOODCATS.includes(catSel);$('#dishes').parentElement.hidden=!foodish||provSel!==CAP;if(!foodish)dishSel=null;const nb=$('#nowCat');if(catSel==='all'&&!$('#q').value){nb.hidden=true}else{nb.hidden=false;nb.querySelector('b').textContent=catSel==='all'?('ຄົ້ນຫາ: '+$('#q').value):(CATS.find(c=>c[0]===catSel)||['',''])[1]}}const cap=provSel===CAP;$('#mapBox').hidden=!cap;$('#distSel').hidden=!cap;$('#provEmpty').hidden=SHOPS.some(s=>(s.prov||CAP)===provSel);document.querySelectorAll('[data-svc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.svc===catSel)));$('#sosBox').hidden=catSel!=='sos';
+ renderCats();$('#evF').hidden=catSel!=='ev';{const foodish=FOODCATS.includes(catSel);$('#dishes').parentElement.hidden=!foodish||provSel!==CAP;if(!foodish)dishSel=null;const nb=$('#nowCat');if(catSel==='all'&&!$('#q').value){nb.hidden=true}else{nb.hidden=false;nb.querySelector('b').textContent=catSel==='all'?('ຄົ້ນຫາ: '+$('#q').value):(CATS.find(c=>c[0]===catSel)||['',''])[1]}}const cap=provSel===CAP;$('#mapBox').hidden=!cap&&!lmap;$('#distSel').hidden=!cap;$('#provEmpty').hidden=SHOPS.some(s=>(s.prov||CAP)===provSel);document.querySelectorAll('[data-svc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.svc===catSel)));$('#sosBox').hidden=catSel!=='sos';
  const items=SHOPS.filter(s=>{if(distSel!=='ທຸກເມືອງ'&&s.dist!==distSel)return false;if((s.prov||CAP)!==provSel)return false;if(!inCat(s,catSel))return false;if(myLoc&&radSel&&$('#nearMe').getAttribute('aria-pressed')==='true'&&!(dist2(s)<=radSel))return false;if(catSel==='ev'&&evSel&&!(s.ev&&s.ev.ports.some(p=>p.t===evSel)))return false;if(!matchDish(s))return false;if(q&&!(s.name.toLowerCase().includes(q)||(s.alt||'').toLowerCase().includes(q)||(s.vil||'').includes(q)||s.menu.some(m=>m[0].includes(q))))return false;
   if(pressed($('#f-open'))&&status(s)!=='open')return false;if(pressed($('#f-dl'))&&!s.dl)return false;if(pressed($('#f-top'))&&s.rate<4.5)return false;if(pressed($('#f-saved'))&&!social.saved[s.id])return false;if(pressed($('#f-24'))&&!s.allday)return false;return true})
   .sort(sorter());
- renderMap(items.length>600?items.slice(0,600):items);
+ if(!renderLeaflet(items.length>1500?items.slice(0,1500):items))renderMap(items.length>600?items.slice(0,600):items);
  $('#count').textContent=items.length+' ບ່ອນ';{const o=items.filter(x=>status(x)==='open').length,c=items.filter(x=>status(x)==='closed'||status(x)==='sold').length,a=items.filter(x=>x.allday).length,u=items.filter(x=>status(x)==='info').length;$('#stSum').innerHTML='<span class="g">ເປີດ '+o+'</span><span class="r">ປິດ '+c+'</span><span class="b">24 ຊມ. '+a+'</span>'+(u?'<span class="u">ບໍ່ຮູ້ເວລາ '+u+'</span>':'')}
  $('#list').className='mode-'+viewMode;
  if(!keepLimit)listLimit=80;keepLimit=false;const all=items,shown=items.slice(0,listLimit);
@@ -1392,7 +1420,7 @@ Object.keys(views).forEach(k=>$('#t-'+k).addEventListener('click',()=>{show(k);s
  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
  $('#referTop').addEventListener('click',()=>set(false));
  $('#sosOpen').addEventListener('click',()=>{set(false);show('list');const c=document.querySelector('#cats [data-cat=sos]');if(c)c.click();scrollTo(0,0)});
- const mb=$('#mapBig');mb.addEventListener('click',()=>{const on=!$('#mapBox').classList.contains('big');$('#mapBox').classList.toggle('big',on);mb.setAttribute('aria-pressed',String(on))});
+ const mb=$('#mapBig');mb.addEventListener('click',()=>{const on=!$('#mapBox').classList.contains('big');$('#mapBox').classList.toggle('big',on);mb.setAttribute('aria-pressed',String(on));setTimeout(()=>lmap&&lmap.invalidateSize(),60)});
  setTimeout(()=>show('list'),0)})();
 $('#shopSel').innerHTML=SHOPS.filter(s=>!s.place).map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
 function syncOwner(){const s=SHOPS.find(x=>x.id==$('#shopSel').value);const st=status(s);document.querySelectorAll('#ownerBtns button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===st)));
