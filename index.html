@@ -921,7 +921,7 @@ const OSM_TOWN={"ຫຼວງພະບາງ":"ຫຼວງພະບາງ","ວ
 const NICK={8819:'ປ້ຳຫຼັກ 7'};
 const brandOf=r=>{const p=(r.s||'').split(' · ');return p.length>1&&!/^[a-z ,]+$/.test(p[1])?p[1]:(p.length>1?p[1]:'')};
 const GENERIC=/^(ປ້ຳນ້ຳມັນ|ປ໊ຳນ້ຳມັນ|ປ້ຳ|ປໍ້ານໍ້າມັນ|ປ້ຳນໍ້າມັນ|fuel|gas station|petrol station|ATM|ທະນາຄານ|ຮ້ານຂາຍຢາ|pharmacy|ໂຮງໝໍ|hospital)$/i;
-OSM_RAW.forEach(r=>{if(r.u||GENERIC.test((r.n||'').trim())){const t=(r.s||'').split(' · ')[0];const br=brandOf(r);const short=t.replace(/^ປ້ຳນ້ຳມັນ$/,'ປ້ຳ');r.n=[short,br,r.b||''].filter(Boolean).join(' ')}});
+OSM_RAW.forEach(r=>{if(r.u||GENERIC.test((r.n||'').trim())){const t=(r.s||'').split(' · ')[0];const br=brandOf(r);r.n=br?t+' '+br:t+' (ບໍ່ຮູ້ຍີ່ຫໍ້)'}});
 OSM_RAW.forEach(r=>SHOPS.push({id:r.i,nick:NICK[r.i]||'',place:true,osm:true,food:!!r.f,name:r.n,alt:r.a||'',vil:r.b||'',dist:r.v?(OSM_TOWN[r.v]||r.v):'ນະຄອນຫຼວງວຽງຈັນ',prov:r.v,cat:r.c,geo:r.g,phone:r.p||'',open:r.open,close:r.close,allday:!!r.allday,oh:r.oh||'',dl:false,rate:null,n:0,menu:[[r.s,0,'place']],rv:[]}));
 const numId=k=>{let h=7;for(const c of String(k))h=(h*31+c.charCodeAt(0))>>>0;return 100000+h%900000};
 function parseMap(u){const m=String(u||'').match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||String(u||'').match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
@@ -1199,7 +1199,7 @@ let viewMode=store.get('kn-view',innerWidth<700?'list':'card');
 const STC={open:'#34e3a0',sold:'#ff6b5a',closed:'#7b88a8',info:'#3b9bff'};
 
 function rowHTML(s){const m=s.menu[0];const inner=`<div class="slogo" style="--h:${hue(s.id)}" aria-hidden="true">${logoIn(s)}</div>
- <div class="mid"><b>${s.name}</b>${s.allday?'<span class="b24" title="ເປີດ 24 ຊົ່ວໂມງ">24</span>':''}${s.vil?'<span class="vil">'+s.vil+'</span>':''}${isDemo(s)?'<span class="smp">ຕົວຢ່າງ</span>':''}<div class="sub">${myLoc&&s.geo?'<b class="km">'+kmTxt(dist2(s))+'</b> · ':''}${s.nick?'<span class="nick">“'+s.nick+'”</span> · ':''}${s.dist}${s.rate?' · ★ '+s.rate.toFixed(1):''} · ${s.ev?evSum(s):m[0]}</div></div>
+ <div class="mid"><b>${s.name}</b>${s.allday?'<span class="b24" title="ເປີດ 24 ຊົ່ວໂມງ">24</span>':''}${s.vil?'<span class="vil">ໃກ້'+s.vil+'</span>':''}${isDemo(s)?'<span class="smp">ຕົວຢ່າງ</span>':''}<div class="sub">${myLoc&&s.geo?'<b class="km">'+kmTxt(dist2(s))+'</b> · ':''}${s.nick?'<span class="nick">“'+s.nick+'”</span> · ':''}${s.dist}${s.rate?' · ★ '+s.rate.toFixed(1):''} · ${s.ev?evSum(s):m[0]}</div></div>
  <div class="end">${pill(s)}${m[1]?`<span class="price">${money(m[1])}</span>`:''}</div><span class="chev" aria-hidden="true">›</span>`;
  return s.place&&!hasInfo(s)?`<a class="lrow" id="card-${s.id}" href="${mapsUrl(s)}" target="_blank" rel="noopener">${inner}</a>`:`<button class="lrow" id="card-${s.id}" ${s.place?'data-place':'data-shop'}="${s.id}">${inner}</button>`}
 function tileHTML(s){const inner=`<div class="gl" style="--h:${hue(s.id)}">${logoIn(s)}<span class="st" style="background:${STC[status(s)]}"></span></div><div class="gn">${s.name}</div>`;
