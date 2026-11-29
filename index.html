@@ -588,6 +588,39 @@ html[data-theme] body{-webkit-font-smoothing:auto;text-rendering:geometricPrecis
 .themepick button[aria-pressed="true"]{border-color:var(--gold)}
 .themepick [data-th="black"]{background:#000;color:#fff}.themepick [data-th="white"]{background:#fff;color:#000}.themepick [data-th="navy"]{background:#0b1224;color:#fff}
 
+
+/* ===== Depth layer (owner 30-Nov) ===== */
+:root{--r-lg:22px;--r-md:16px;--hair:.5px;--ease:cubic-bezier(.2,.9,.25,1.15)}
+html[data-theme] header,html[data-theme] nav.tabs{background:color-mix(in srgb,var(--panel) 72%,transparent)!important;-webkit-backdrop-filter:saturate(180%) blur(22px)!important;backdrop-filter:saturate(180%) blur(22px)!important}
+html[data-theme] header{border-bottom:var(--hair) solid var(--line)!important}
+html[data-theme] nav.tabs{border-top:var(--hair) solid var(--line)!important}
+html[data-theme] .svc,html[data-theme] .card,html[data-theme] .post,html[data-theme] .routep,html[data-theme] .catbar,html[data-theme] .panel,html[data-theme] .pick{border-radius:var(--r-lg)!important;border-width:var(--hair)!important;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.28)}
+html[data-theme="white"] .svc,html[data-theme="white"] .card,html[data-theme="white"] .post,html[data-theme="white"] .routep,html[data-theme="white"] .catbar,html[data-theme="white"] .panel,html[data-theme="white"] .pick{box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 28px rgba(0,0,0,.08)}
+/* squircle icons with top highlight + depth */
+html[data-theme] .svc-ic{position:relative;border-radius:30%!important;border:0!important;background:linear-gradient(160deg,hsl(var(--sh) 75% 58%),hsl(var(--sh) 70% 38%))!important;color:#fff!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -6px 10px rgba(0,0,0,.18) inset,0 2px 4px rgba(0,0,0,.25),0 6px 14px hsl(var(--sh) 70% 30% / .35);transition:transform .25s var(--ease)}
+html[data-theme] .svc-ic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 48%);pointer-events:none}
+html[data-theme] .svc-ic svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+html[data-theme] .svc-i:active .svc-ic{transform:scale(.88)}
+html[data-theme] .svc-i[data-more] .svc-ic{background:linear-gradient(160deg,#6b7a99,#3d4a66)!important}
+html[data-theme] .svc-i[data-svc="sos"]{box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 18px rgba(214,59,47,.45);background:linear-gradient(180deg,#ef4b3d,#c42d21)!important}
+html[data-theme] .svc-i[data-svc="sos"] .svc-ic{background:rgba(255,255,255,.18)!important;box-shadow:none}
+/* list rows: hairlines + logo depth */
+html[data-theme] .lrow{border-bottom-width:var(--hair)!important}
+html[data-theme] .slogo{border-radius:28%!important;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 2px 6px rgba(0,0,0,.3)}
+/* chips & buttons: pill depth + press */
+html[data-theme] .chip,html[data-theme] .nb-btn,html[data-theme] .btn,html[data-theme] .go{transition:transform .2s var(--ease),box-shadow .2s;border-width:var(--hair)!important}
+html[data-theme] .chip:active,html[data-theme] .nb-btn:active,html[data-theme] .btn:active,html[data-theme] .go:active,html[data-theme] .lrow:active{transform:scale(.96)}
+html[data-theme] .go{box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 16px rgba(227,176,75,.35)}
+/* bottom sheet: grabber + rounder */
+html[data-theme] .sheet .in{border-radius:26px 26px 0 0!important;box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+html[data-theme] .sheet:not(.full) .in::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+/* tab bar: active pill */
+html[data-theme] .tab{border-radius:14px;transition:transform .2s var(--ease)}
+html[data-theme] .tab:active{transform:scale(.92)}
+/* crisp text rendering on high-DPI */
+@media (min-resolution:2dppx){html[data-theme] body{-webkit-font-smoothing:antialiased}}
+@media (prefers-reduced-motion:reduce){html[data-theme] *{transition:none!important}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
