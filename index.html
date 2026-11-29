@@ -494,6 +494,7 @@ body{background:var(--doodle) 0 0/420px 420px,radial-gradient(120% 80% at 80% 0%
 body.catmode #svc,body.catmode #cats,body.catmode #cats+*,body.catmode .label,body.catmode #provEmpty,body.catmode #nowCat{display:none!important}
 body.catmode #v-list>div:has(>#cats){display:none!important}
 .vil{display:block;font-size:.82rem;font-weight:600;color:var(--cyan);margin-top:1px}
+.unv{font-style:normal;font-size:.68rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px}
 .nick{color:var(--gold);font-weight:700}
 .morebtn{grid-column:1/-1;width:100%;margin-top:10px;padding:12px}
 .sosbox{border:1px solid rgba(255,107,90,.45);background:rgba(255,107,90,.08);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -1199,7 +1200,7 @@ let viewMode=store.get('kn-view',innerWidth<700?'list':'card');
 const STC={open:'#34e3a0',sold:'#ff6b5a',closed:'#7b88a8',info:'#3b9bff'};
 
 function rowHTML(s){const m=s.menu[0];const inner=`<div class="slogo" style="--h:${hue(s.id)}" aria-hidden="true">${logoIn(s)}</div>
- <div class="mid"><b>${s.name}</b>${s.allday?'<span class="b24" title="ເປີດ 24 ຊົ່ວໂມງ">24</span>':''}${s.vil?'<span class="vil">ໃກ້'+s.vil+'</span>':''}${isDemo(s)?'<span class="smp">ຕົວຢ່າງ</span>':''}<div class="sub">${myLoc&&s.geo?'<b class="km">'+kmTxt(dist2(s))+'</b> · ':''}${s.nick?'<span class="nick">“'+s.nick+'”</span> · ':''}${s.dist}${s.rate?' · ★ '+s.rate.toFixed(1):''} · ${s.ev?evSum(s):m[0]}</div></div>
+ <div class="mid"><b>${s.name}</b>${s.allday?'<span class="b24" title="ເປີດ 24 ຊົ່ວໂມງ">24</span>':''}${s.vil?'<span class="vil">ໃກ້'+s.vil+(s.osm?' <i class="unv">ຍັງບໍ່ຢືນຢັນ</i>':'')+'</span>':''}${isDemo(s)?'<span class="smp">ຕົວຢ່າງ</span>':''}<div class="sub">${myLoc&&s.geo?'<b class="km">'+kmTxt(dist2(s))+'</b> · ':''}${s.nick?'<span class="nick">“'+s.nick+'”</span> · ':''}${s.dist}${s.rate?' · ★ '+s.rate.toFixed(1):''} · ${s.ev?evSum(s):m[0]}</div></div>
  <div class="end">${pill(s)}${m[1]?`<span class="price">${money(m[1])}</span>`:''}</div><span class="chev" aria-hidden="true">›</span>`;
  return s.place&&!hasInfo(s)?`<a class="lrow" id="card-${s.id}" href="${mapsUrl(s)}" target="_blank" rel="noopener">${inner}</a>`:`<button class="lrow" id="card-${s.id}" ${s.place?'data-place':'data-shop'}="${s.id}">${inner}</button>`}
 function tileHTML(s){const inner=`<div class="gl" style="--h:${hue(s.id)}">${logoIn(s)}<span class="st" style="background:${STC[status(s)]}"></span></div><div class="gn">${s.name}</div>`;
